@@ -6,6 +6,10 @@ import javafx.scene.control.Alert;
 
 import java.util.List;
 
+
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
 public class AlertaService {
 
     private final MaterialDAO materialDAO;
@@ -44,7 +48,15 @@ public class AlertaService {
             alert.setTitle("Alertas de Estoque");
             alert.setHeaderText("Atenção aos Níveis de Estoque");
             alert.setContentText(msg);
-            alert.show();
+            alert.initOwner(null);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            // Centralizar manualmente antes de exibir
+            alert.setOnShown(ev -> {
+                Stage stage = (Stage) alert.getDialogPane().getScene().getWindow();
+                stage.centerOnScreen();
+            });
+            alert.showAndWait();
         }
     }
+
 }

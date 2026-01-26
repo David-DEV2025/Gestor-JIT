@@ -5,23 +5,37 @@ Aplicativo Desktop para Controle de Estoque (Just-in-Time) - Administração Pú
 ## Requisitos
 
 - Java JDK 17 ou superior.
-- Gradle (opcional se usar wrapper, recomendado instalar).
+- Gradle instalado (o projeto não inclui Gradle Wrapper).
 
 ## Como Rodar
-
-1. Backend: Java + SQLite
-2. Frontend: JavaFX
 
 No terminal (raiz do projeto):
 
 ```bash
-run_app.bat
+.\run_app.bat
 ```
 
-Ou se preferir via gradle direto:
+Ou via Gradle:
 
 ```bash
 gradle run
+```
+
+### Observações (Windows)
+
+- O arquivo [run_app.bat](file:///c:/Users/David%20Freitas/Documents/Gestor%20JIT/run_app.bat) define `JAVA_HOME` e o caminho do Gradle no `PATH`. Se os caminhos não existirem na sua máquina, ajuste-os no próprio `.bat`.
+
+## Banco de Dados
+
+- SQLite é inicializado automaticamente via [DatabaseUtil](file:///c:/Users/David%20Freitas/Documents/Gestor%20JIT/src/main/java/com/gestorjit/util/DatabaseUtil.java).
+- Caminho padrão do arquivo:
+  - `%APPDATA%\GestorJIT\gestorjit.db` (Windows)
+
+## Comandos úteis
+
+```bash
+gradle build
+gradle test
 ```
 
 ## Funcionalidades Principais
@@ -65,6 +79,14 @@ gradle run
 - Ferramentas em Uso.
 - Entradas e Saídas detalhadas.
 - Exportação em **PDF** e **Excel**.
+
+### 7. Limpeza e Conservação
+
+- Cadastro de ambientes e tarefas.
+- Escalas (alocação de tarefas por servidor).
+- Registro de execução com consumo de materiais.
+- Fluxograma (Kanban) por servidor.
+- Exportação CSV (consumo e execuções vs planejadas).
 
 ## Credenciais
 

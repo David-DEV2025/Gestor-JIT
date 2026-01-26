@@ -7,7 +7,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -117,6 +116,7 @@ public class LoginController {
                     Stage mainStage = new Stage();
                     mainStage.initStyle(StageStyle.DECORATED);
                     new MainController(mainStage).iniciarSistema();
+                    mainStage.show();
                 } catch (Exception ex) {
                     ex.printStackTrace();
                     Alert alert = new Alert(Alert.AlertType.ERROR, "Erro ao iniciar sistema: " + ex.getMessage());
@@ -160,7 +160,6 @@ public class LoginController {
                 linksBox);
 
         // Novo layout do Card com X
-        BorderPane cardLayout = new BorderPane();
         HBox cardTop = new HBox(btnClose);
         cardTop.setAlignment(Pos.TOP_RIGHT);
 

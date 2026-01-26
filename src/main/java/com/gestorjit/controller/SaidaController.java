@@ -43,8 +43,9 @@ public class SaidaController {
         root.setPadding(new Insets(20));
 
         Label lblTitulo = new Label("Registrar Requisição / Saída");
-        lblTitulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
-
+        lblTitulo.getStyleClass().add("page-title");
+        // lblTitulo.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        
         // Nota informativa
         Label lblNota = new Label("ℹ️ A saída debita diretamente do estoque físico.");
         lblNota.setStyle("-fx-font-size: 11px; -fx-text-fill: #666;");
@@ -138,8 +139,20 @@ public class SaidaController {
                 Material m = cmbMaterial.getValue();
                 if (m == null)
                     throw new Exception("Selecione um material.");
+
+                // --- REGRA DE OURO (Trava de Segurança) ---
+                // Verifica se o saldo de empenho permite a saída
+                if (m.isSQEEsgotada()) {
+                    new Alert(Alert.AlertType.ERROR, "Saldo previsto insuficiente. Operação não permitida.").show();
+                    return;
+                }
+
                 if (txtQtd.getText().isEmpty())
                     throw new Exception("Informe a quantidade.");
+                if (m.calcularUnidadesTotais() <= 0) {
+                    new Alert(Alert.AlertType.ERROR, "Saldo insuficiente. Operação não permitida.").show();
+                    return;
+                }
 
                 int quantidadeInformada = Integer.parseInt(txtQtd.getText());
                 int quantidadeUnidadesParaSair;

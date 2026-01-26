@@ -17,9 +17,28 @@ public class Saida {
     private int quantidade;
     private int usuarioId;
     private String observacao;
+    
+    private String solicitanteNome = "N/D";
+    private String destino = "";
 
     public Saida() {
         this.dataSaida = LocalDate.now();
+    }
+
+    public String getSolicitanteNome() {
+        return solicitanteNome;
+    }
+
+    public void setSolicitanteNome(String solicitanteNome) {
+        this.solicitanteNome = solicitanteNome;
+    }
+
+    public String getDestino() {
+        return destino;
+    }
+
+    public void setDestino(String destino) {
+        this.destino = destino;
     }
 
     public int getId() {

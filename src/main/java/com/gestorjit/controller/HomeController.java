@@ -2,13 +2,13 @@ package com.gestorjit.controller;
 
 import com.gestorjit.service.DashboardService;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -17,6 +17,7 @@ import javafx.scene.chart.*;
 import javafx.scene.shape.Circle;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -48,45 +49,42 @@ public class HomeController {
 
         // 2. Conteúdo
         BorderPane content = new BorderPane();
-        content.setPadding(new Insets(30));
-        content.setPickOnBounds(false); // Deixar passar cliques para o canvas se necessário (mas cards pegam clique)
+        content.setPadding(new Insets(20));
+        content.setPickOnBounds(false);
 
-        // --- Cabeçalho com Logo Maior ---
-        VBox header = new VBox(10);
-        header.setAlignment(Pos.CENTER);
-
+        // --- Logo sobreposta à esquerda ---
         try {
             Image logoImg = new Image(getClass().getResourceAsStream("/images/logo.JIT.png"));
             ImageView imgView = new ImageView(logoImg);
-            imgView.setFitHeight(150); // AUMENTADO conforme solicitação
+            imgView.setFitHeight(180);
             imgView.setPreserveRatio(true);
-            header.getChildren().add(imgView);
-        } catch (Exception e) {
-            Label lblErro = new Label("GESTOR JIT");
-            lblErro.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #003366;");
-            header.getChildren().add(lblErro);
-        }
-
-        Label lblSub = new Label("Monitoramento em Tempo Real");
-        lblSub.setStyle("-fx-font-size: 18px; -fx-text-fill: #555; -fx-font-weight: bold;");
-        header.getChildren().add(lblSub);
+            StackPane.setAlignment(imgView, Pos.TOP_LEFT);
+            StackPane.setMargin(imgView, new Insets(10, 0, 0, 10));
+            root.getChildren().add(imgView);
+        } catch (Exception ignored) {}
 
         // --- KPIs ---
         HBox kpiContainer = new HBox(20);
         kpiContainer.setAlignment(Pos.CENTER);
-        kpiContainer.setPadding(new Insets(40, 0, 40, 0));
+        kpiContainer.setPadding(new Insets(20, 0, 20, 0));
 
         kpiContainer.getChildren()
                 .add(criarCard("Estoque Físico", service.getTotalEstoqueFisico() + " Unid", "📦", "#007bff"));
         kpiContainer.getChildren()
                 .add(criarCard("Saldo Empenho", service.getTotalSaldoEmpenho() + " Unid", "📋", "#28a745"));
         kpiContainer.getChildren()
-                .add(criarCard("Desperdício", service.getTotalDesperdicioItens() + " Itens", "🗑️", "#dc3545"));
+                .add(criarCard("Desperdício", service.getTotalDesperdicioItens() + " Itens", "🗑", "#dc3545"));
 
         int totalFerr = service.getTotalFerramentas();
         int emUso = service.getFerramentasEmUso();
         kpiContainer.getChildren()
                 .add(criarCard("Ferramentas", emUso + " / " + totalFerr + " em uso", "🔧", "#ffc107"));
+
+        // --- Título acima das KPIs ---
+        Label tituloKpi = new Label("Monitoramento em Tempo Real");
+        tituloKpi.getStyleClass().add("page-title");
+        // tituloKpi.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #3366CC;"); // Removed inline style
+        tituloKpi.setAlignment(Pos.CENTER);
 
         // --- Gráficos ---
         GridPane grids = new GridPane();
@@ -109,33 +107,27 @@ public class HomeController {
         styleChart(lineChart);
 
         // Gráfico 2: Pizza Desperdício
-        PieChart pieChart = new PieChart();
-        pieChart.setTitle("Desperdício por Motivo");
-        Map<String, Integer> dadosDesp = service.getDesperdicioPorMotivo();
-        dadosDesp.forEach((motivo, qtd) -> pieChart.getData().add(new PieChart.Data(motivo, qtd)));
-        styleChart(pieChart);
+        grids.add(criarGraficoPizza("Desperdício por Motivo", service.getDesperdicioPorMotivo()), 0, 1);
 
         // Gráfico 3: Pizza Ferramentas
-        PieChart toolsChart = new PieChart();
-        toolsChart.setTitle("Status Ferramentas");
-        toolsChart.getData().add(new PieChart.Data("Disponível", totalFerr - emUso));
-        toolsChart.getData().add(new PieChart.Data("Em Uso", emUso));
-        styleChart(toolsChart);
+        Map<String, Integer> toolsData = new LinkedHashMap<>();
+        toolsData.put("Disponível", totalFerr - emUso);
+        toolsData.put("Em Uso", emUso);
+        grids.add(criarGraficoPizza("Status Ferramentas", toolsData), 1, 1);
 
-        grids.add(lineChart, 0, 0, 2, 1);
-        grids.add(pieChart, 0, 1);
-        grids.add(toolsChart, 1, 1);
+        // Gráfico 4: Empenho (Saldo vs Estoque Físico)
+        Map<String, Integer> empenhoData = new LinkedHashMap<>();
+        empenhoData.put("Saldo Empenho", service.getTotalSaldoEmpenho());
+        empenhoData.put("Convertido em Físico", service.getTotalEstoqueFisico());
+        grids.add(criarGraficoPizza("Status do Empenho", empenhoData), 2, 1);
 
-        VBox centerLayout = new VBox(20);
+        lineChart.setPrefSize(1080, 260);
+        grids.add(lineChart, 0, 0, 3, 1);
+
+        VBox centerLayout = new VBox(12);
         centerLayout.setAlignment(Pos.TOP_CENTER);
-        centerLayout.getChildren().addAll(header, kpiContainer, grids);
-
-        ScrollPane scroll = new ScrollPane(centerLayout);
-        scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
-        scroll.setPannable(true);
-
-        content.setCenter(scroll);
+        centerLayout.getChildren().addAll(tituloKpi, kpiContainer, grids);
+        content.setCenter(centerLayout);
         root.getChildren().add(content);
 
         root.widthProperty().addListener((o, old, val) -> canvas.setWidth(val.doubleValue()));
@@ -145,9 +137,11 @@ public class HomeController {
     }
 
     private void styleChart(Chart chart) {
-        chart.setStyle(
-                "-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
-        chart.setPrefSize(400, 300);
+        chart.setStyle("-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 10;");
+        chart.setPrefSize(360, 240);
+        for (Node n : chart.lookupAll(".chart-title")) {
+            n.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
+        }
     }
 
     private Node criarCard(String titulo, String valor, String icone, String corDestaque) {
@@ -249,5 +243,81 @@ public class HomeController {
             if (y < 0 || y > h)
                 vy *= -1;
         }
+    }
+
+    private VBox criarGraficoPizza(String titulo, Map<String, Integer> dados) {
+        PieChart chart = new PieChart();
+        chart.setTitle(titulo);
+        chart.setLegendVisible(false); // Legenda personalizada
+        styleChart(chart);
+
+        double total = dados.values().stream().mapToDouble(Integer::doubleValue).sum();
+        List<PieChart.Data> chartData = new ArrayList<>();
+        List<LegendItem> legendData = new ArrayList<>();
+
+        // Paleta de cores suave/profissional
+        String[] colors = {
+            "#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F",
+            "#EDC948", "#B07AA1", "#FF9DA7", "#9C755F", "#BAB0AC"
+        };
+
+        int i = 0;
+        for (Map.Entry<String, Integer> entry : dados.entrySet()) {
+            double val = entry.getValue();
+            if (val <= 0) continue; // Ignorar valores zerados
+
+            double pct = (total > 0) ? (val / total * 100) : 0;
+            String label = String.format("%.2f%%", pct);
+
+            PieChart.Data d = new PieChart.Data(label, val);
+            chartData.add(d);
+
+            String color = colors[i % colors.length];
+            legendData.add(new LegendItem(entry.getKey(), color));
+            i++;
+        }
+
+        chart.getData().addAll(chartData);
+
+        // Criar Legenda Personalizada
+        FlowPane legend = new FlowPane();
+        legend.setAlignment(Pos.CENTER);
+        legend.setHgap(15);
+        legend.setVgap(5);
+        legend.setPadding(new Insets(5));
+
+        for (LegendItem item : legendData) {
+            Circle c = new Circle(5, Color.web(item.color));
+            Label l = new Label(item.name);
+            l.setStyle("-fx-font-size: 11px; -fx-text-fill: #333;");
+            HBox box = new HBox(5, c, l);
+            box.setAlignment(Pos.CENTER_LEFT);
+            legend.getChildren().add(box);
+        }
+
+        // Aplicar cores aos fatias (após renderização)
+        Platform.runLater(() -> {
+            for (int k = 0; k < chartData.size(); k++) {
+                Node n = chartData.get(k).getNode();
+                if (n != null) {
+                    String c = legendData.get(k).color;
+                    n.setStyle("-fx-pie-color: " + c + ";");
+                }
+            }
+        });
+
+        VBox container = new VBox(5, chart, legend);
+        container.setAlignment(Pos.CENTER);
+        container.setStyle("-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 10; -fx-padding: 10;");
+        // Remove style from chart to avoid double background
+        chart.setStyle("-fx-background-color: transparent;");
+        
+        return container;
+    }
+
+    private static class LegendItem {
+        String name;
+        String color;
+        LegendItem(String name, String color) { this.name = name; this.color = color; }
     }
 }

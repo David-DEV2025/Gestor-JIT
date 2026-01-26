@@ -11,17 +11,19 @@ import java.util.List;
 public class PedidoLiquidacaoDAO {
 
     public void salvar(PedidoLiquidacao pedido) throws SQLException {
-        String sql = "INSERT INTO tb_pedidos_liquidacao (material_id, quantidade, data_pedido, entrada_fisica_imediata, data_entrada_fisica, status, observacao, usuario_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO tb_pedidos_liquidacao (numero_liquidacao, material_id, quantidade, data_pedido, entrada_fisica_imediata, data_entrada_fisica, status, observacao, usuario_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseUtil.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, pedido.getMaterialId());
-            stmt.setInt(2, pedido.getQuantidade());
-            stmt.setString(3, pedido.getDataPedido().toString());
-            stmt.setInt(4, pedido.isEntradaFisicaImediata() ? 1 : 0);
-            stmt.setString(5, pedido.getDataEntradaFisica() != null ? pedido.getDataEntradaFisica().toString() : null);
-            stmt.setString(6, pedido.getStatus());
-            stmt.setString(7, pedido.getObservacao());
-            stmt.setInt(8, pedido.getUsuarioId());
+            int numero = new com.gestorjit.dao.SequenciaDAO().proximo("LIQUIDACAO");
+            stmt.setInt(1, numero);
+            stmt.setInt(2, pedido.getMaterialId());
+            stmt.setInt(3, pedido.getQuantidade());
+            stmt.setString(4, pedido.getDataPedido().toString());
+            stmt.setInt(5, pedido.isEntradaFisicaImediata() ? 1 : 0);
+            stmt.setString(6, pedido.getDataEntradaFisica() != null ? pedido.getDataEntradaFisica().toString() : null);
+            stmt.setString(7, pedido.getStatus());
+            stmt.setString(8, pedido.getObservacao());
+            stmt.setInt(9, pedido.getUsuarioId());
             stmt.executeUpdate();
         }
     }
@@ -52,6 +54,7 @@ public class PedidoLiquidacaoDAO {
             while (rs.next()) {
                 PedidoLiquidacao p = new PedidoLiquidacao();
                 p.setId(rs.getInt("id"));
+                try { p.setNumeroLiquidacao(rs.getInt("numero_liquidacao")); } catch (Exception ignored) {}
                 p.setMaterialId(rs.getInt("material_id"));
                 p.setMaterialNome(rs.getString("material_nome"));
                 p.setMaterialCodigo(rs.getString("material_codigo"));

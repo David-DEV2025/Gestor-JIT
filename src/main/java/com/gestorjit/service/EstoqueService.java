@@ -125,6 +125,56 @@ public class EstoqueService {
         return material.isAbaixoDoMinimo();
     }
 
+    public int registrarSaidaUnidadesRetornandoId(Saida saida, int quantidadePorEmbalagem) throws SQLException {
+        Material material = materialDAO.buscarPorId(saida.getMaterialId());
+        if (material == null) {
+            throw new IllegalArgumentException("Material não encontrado.");
+        }
+
+        int unidadesParaSair = saida.getQuantidade();
+        int unidadesDisponiveis = material.getEstoqueFisicoTotal() * quantidadePorEmbalagem;
+
+        if (unidadesParaSair > unidadesDisponiveis) {
+            throw new IllegalStateException("Estoque insuficiente para esta requisição.");
+        }
+
+        int novoEstoqueUnidades = unidadesDisponiveis - unidadesParaSair;
+
+        int novasEmbalagens = novoEstoqueUnidades / quantidadePorEmbalagem;
+        int unidadesRestantes = novoEstoqueUnidades % quantidadePorEmbalagem;
+
+        material.setEstoqueFisicoTotal(novasEmbalagens + (unidadesRestantes > 0 ? 1 : 0));
+
+        int saidaId = saidaDAO.salvarRetornandoId(saida);
+        materialDAO.atualizar(material);
+
+        return saidaId;
+    }
+
+    public void estornarSaidaUnidadesPorId(int saidaId, int quantidadePorEmbalagem) throws SQLException {
+        Saida saida = saidaDAO.buscarPorId(saidaId);
+        if (saida == null) {
+            throw new IllegalArgumentException("Saída não encontrada.");
+        }
+
+        Material material = materialDAO.buscarPorId(saida.getMaterialId());
+        if (material == null) {
+            throw new IllegalArgumentException("Material não encontrado.");
+        }
+
+        int unidadesParaEstornar = saida.getQuantidade();
+        int unidadesDisponiveis = material.getEstoqueFisicoTotal() * quantidadePorEmbalagem;
+        int novoEstoqueUnidades = unidadesDisponiveis + unidadesParaEstornar;
+
+        int novasEmbalagens = novoEstoqueUnidades / quantidadePorEmbalagem;
+        int unidadesRestantes = novoEstoqueUnidades % quantidadePorEmbalagem;
+
+        material.setEstoqueFisicoTotal(novasEmbalagens + (unidadesRestantes > 0 ? 1 : 0));
+
+        saidaDAO.deletarPorId(saidaId);
+        materialDAO.atualizar(material);
+    }
+
     /**
      * Lista todos os materiais que estão abaixo do estoque mínimo.
      */

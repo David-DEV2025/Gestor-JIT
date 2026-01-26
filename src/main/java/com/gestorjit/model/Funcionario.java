@@ -4,7 +4,11 @@ public class Funcionario {
     private int id;
     private String nome;
     private String matricula; // Se interno, matrícula. Se terceirizado, fica vazio.
+    private String funcao;
     private boolean terceirizado;
+    private boolean servidor; // Novo campo
+    private String tipo; // "INTERNO" ou "EXTERNO"
+    private String lotacao; // Onde está lotado (se externo)
     private int empresaId;
     private String empresaNome; // Transiente, para exibição
     private boolean ativo;
@@ -45,12 +49,44 @@ public class Funcionario {
         this.matricula = matricula;
     }
 
+    public String getFuncao() {
+        return funcao;
+    }
+
+    public void setFuncao(String funcao) {
+        this.funcao = funcao;
+    }
+
     public boolean isTerceirizado() {
         return terceirizado;
     }
 
     public void setTerceirizado(boolean terceirizado) {
         this.terceirizado = terceirizado;
+    }
+
+    public boolean isServidor() {
+        return servidor;
+    }
+
+    public void setServidor(boolean servidor) {
+        this.servidor = servidor;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public String getLotacao() {
+        return lotacao;
+    }
+
+    public void setLotacao(String lotacao) {
+        this.lotacao = lotacao;
     }
 
     public int getEmpresaId() {

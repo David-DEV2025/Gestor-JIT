@@ -5,8 +5,11 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.paint.Color;
 import javafx.scene.web.WebView;
 import javafx.stage.FileChooser;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -37,6 +40,30 @@ public class ManualUsuarioController {
 
         listTopicos = new ListView<>();
         listTopicos.getItems().addAll(conteudoMap.keySet());
+        listTopicos.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+
+                FontAwesomeSolid icon = getIconForTopico(item);
+                if (icon != null) {
+                    setText(removerEmojiInicial(item));
+                    FontIcon fontIcon = new FontIcon(icon);
+                    fontIcon.setIconSize(14);
+                    fontIcon.setIconColor(Color.web("#003366"));
+                    setGraphic(fontIcon);
+                    setGraphicTextGap(8);
+                } else {
+                    setText(item);
+                    setGraphic(null);
+                }
+            }
+        });
 
         // Filtro de busca
         txtBusca.textProperty().addListener((obs, oldVal, newVal) -> {
@@ -61,12 +88,34 @@ public class ManualUsuarioController {
 
         // --- Centro: Conteúdo (WebView) ---
         webView = new WebView();
+        // Adiciona listener para links clicados no HTML
+        webView.getEngine().setOnAlert(event -> {
+            // Não usado, mas pode ser útil para debug
+        });
+        webView.getEngine().locationProperty().addListener((obs, oldLoc, newLoc) -> {
+            if (newLoc != null && newLoc.startsWith("about:blank#")) {
+                String hash = newLoc.substring("about:blank#".length());
+                // Procura o tópico correspondente ao hash
+                for (String key : conteudoMap.keySet()) {
+                    String normalized = key.toLowerCase().replaceAll("[^a-z0-9]", "");
+                    if (hash.equals(normalized)) {
+                        listTopicos.getSelectionModel().select(key);
+                        break;
+                    }
+                }
+            }
+        });
 
-        // --- Topo: Botões ---
+        // --- Topo: Título e Botões ---
+        Label titulo = new Label("Manual / Ajuda");
+        titulo.getStyleClass().add("page-title");
+        // titulo.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
         Button btnExportar = new Button("Baixar Manual em PDF");
         btnExportar.setOnAction(e -> exportarManualPDF());
+        Button btnImprimir = new Button("Imprimir Manual");
+        btnImprimir.setOnAction(e -> imprimirManual());
 
-        ToolBar toolbar = new ToolBar(btnExportar);
+        ToolBar toolbar = new ToolBar(titulo, new Separator(), btnExportar, btnImprimir);
 
         root.setTop(toolbar);
         root.setLeft(leftPane);
@@ -84,9 +133,13 @@ public class ManualUsuarioController {
     private void exibirTopico(String titulo) {
         String htmlContent = conteudoMap.get(titulo);
         if (htmlContent != null) {
-            String fullHtml = "<html><body style='font-family: sans-serif; padding: 20px;'>" + htmlContent
-                    + "</body></html>";
-            webView.getEngine().loadContent(fullHtml);
+            // Adiciona âncoras para navegação
+            StringBuilder sb = new StringBuilder();
+            sb.append("<html><body style='font-family: sans-serif; padding: 20px;'>");
+            sb.append(htmlContent);
+            sb.append("<script>document.querySelectorAll('a[href^=\\'#]').forEach(function(a){a.onclick=function(e){e.preventDefault();window.location.hash=a.getAttribute('href').substring(1);};});</script>");
+            sb.append("</body></html>");
+            webView.getEngine().loadContent(sb.toString());
         }
     }
 
@@ -130,6 +183,47 @@ public class ManualUsuarioController {
                 new Alert(Alert.AlertType.ERROR, "Erro ao exportar manual: " + ex.getMessage()).show();
                 ex.printStackTrace();
             }
+        }
+    }
+
+    private static FontAwesomeSolid getIconForTopico(String topico) {
+        String t = topico.toLowerCase();
+        if (t.contains("limpeza")) {
+            return FontAwesomeSolid.BROOM;
+        }
+        if (t.contains("recupero minha senha")) {
+            return FontAwesomeSolid.KEY;
+        }
+        if (t.contains("falhas") && t.contains("erros")) {
+            return FontAwesomeSolid.EXCLAMATION_TRIANGLE;
+        }
+        if (t.contains("logs") && t.contains("diagn")) {
+            return FontAwesomeSolid.FILE_ALT;
+        }
+        if (t.contains("histórico") && t.contains("auditoria")) {
+            return FontAwesomeSolid.ARCHIVE;
+        }
+        return null;
+    }
+
+    private static String removerEmojiInicial(String texto) {
+        return texto.replaceFirst("^[^\\p{L}\\p{N}]+\\s*", "");
+    }
+
+    private void imprimirManual() {
+        try {
+            javafx.print.PrinterJob job = javafx.print.PrinterJob.createPrinterJob();
+            if (job != null && job.showPrintDialog(null)) {
+                boolean success = job.printPage(webView);
+                if (success) {
+                    job.endJob();
+                    new Alert(Alert.AlertType.INFORMATION, "Manual enviado para impressão.").show();
+                } else {
+                    new Alert(Alert.AlertType.ERROR, "Falha ao imprimir o manual.").show();
+                }
+            }
+        } catch (Exception ex) {
+            new Alert(Alert.AlertType.ERROR, "Erro ao imprimir: " + ex.getMessage()).show();
         }
     }
 }

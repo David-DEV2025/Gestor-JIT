@@ -10,6 +10,7 @@ import java.util.List;
  */
 public class PedidoCompra {
     private int id;
+    private int numeroPedido;
     private LocalDate dataGeracao;
     private String status; // RASCUNHO, ENVIADO, CONCLUIDO
     private String observacao;
@@ -35,6 +36,8 @@ public class PedidoCompra {
     public void setId(int id) {
         this.id = id;
     }
+    public int getNumeroPedido() { return numeroPedido; }
+    public void setNumeroPedido(int numeroPedido) { this.numeroPedido = numeroPedido; }
 
     public LocalDate getDataGeracao() {
         return dataGeracao;

@@ -22,6 +22,14 @@
     /* Fonte base maior */
 }
 
+/* Títulos de páginas - Especificidade Aumentada */
+.label.page-title, .text.page-title, .root .page-title {
+    -fx-font-size: 24px !important;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3366CC;
+    -fx-padding: 0 0 10 0;
+}
+
 /* --- Login Screen --- */
 /* --- Login Screen --- */
 .login-root {

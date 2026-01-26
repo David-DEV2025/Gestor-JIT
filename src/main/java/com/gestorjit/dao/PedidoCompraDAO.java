@@ -12,21 +12,24 @@ import java.util.List;
 public class PedidoCompraDAO {
 
     public int salvar(PedidoCompra pedido) throws SQLException {
-        String sql = "INSERT INTO tb_pedidos_compra (data_geracao, status, observacao, gerado_automaticamente) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO tb_pedidos_compra (numero_pedido, data_geracao, status, observacao, gerado_automaticamente) VALUES (?, ?, ?, ?, ?)";
         int generatedId = -1;
 
         try (Connection conn = DatabaseUtil.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setString(1, pedido.getDataGeracao().toString());
-            stmt.setString(2, pedido.getStatus());
-            stmt.setString(3, pedido.getObservacao());
-            stmt.setInt(4, pedido.isGeradoAutomaticamente() ? 1 : 0);
+            int numero = new com.gestorjit.dao.SequenciaDAO().proximo("PEDIDO_COMPRA");
+            stmt.setInt(1, numero);
+            stmt.setString(2, pedido.getDataGeracao().toString());
+            stmt.setString(3, pedido.getStatus());
+            stmt.setString(4, pedido.getObservacao());
+            stmt.setInt(5, pedido.isGeradoAutomaticamente() ? 1 : 0);
             stmt.executeUpdate();
 
             try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) {
                     generatedId = rs.getInt(1);
                     pedido.setId(generatedId);
+                    pedido.setNumeroPedido(numero);
                 }
             }
         }
@@ -74,6 +77,7 @@ public class PedidoCompraDAO {
             while (rs.next()) {
                 PedidoCompra p = new PedidoCompra();
                 p.setId(rs.getInt("id"));
+                try { p.setNumeroPedido(rs.getInt("numero_pedido")); } catch (Exception ignored) {}
                 p.setDataGeracao(LocalDate.parse(rs.getString("data_geracao")));
                 p.setStatus(rs.getString("status"));
                 p.setObservacao(rs.getString("observacao"));

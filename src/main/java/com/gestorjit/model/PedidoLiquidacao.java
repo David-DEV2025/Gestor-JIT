@@ -1,5 +1,7 @@
 package com.gestorjit.model;
 
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import java.time.LocalDate;
 
 /**
@@ -16,6 +18,7 @@ import java.time.LocalDate;
  */
 public class PedidoLiquidacao {
     private int id;
+    private int numeroLiquidacao;
     private int materialId;
     private String materialNome; // Transiente, para exibição
     private String materialCodigo; // Transiente, para exibição
@@ -26,6 +29,7 @@ public class PedidoLiquidacao {
     private String status; // PENDENTE, RECEBIDO
     private String observacao;
     private int usuarioId;
+    private final BooleanProperty selecionado = new SimpleBooleanProperty(false);
 
     public PedidoLiquidacao() {
         this.dataPedido = LocalDate.now();
@@ -40,6 +44,8 @@ public class PedidoLiquidacao {
     public void setId(int id) {
         this.id = id;
     }
+    public int getNumeroLiquidacao() { return numeroLiquidacao; }
+    public void setNumeroLiquidacao(int numeroLiquidacao) { this.numeroLiquidacao = numeroLiquidacao; }
 
     public int getMaterialId() {
         return materialId;
@@ -127,5 +133,17 @@ public class PedidoLiquidacao {
 
     public boolean isRecebido() {
         return "RECEBIDO".equals(status);
+    }
+
+    public BooleanProperty selecionadoProperty() {
+        return selecionado;
+    }
+
+    public boolean isSelecionado() {
+        return selecionado.get();
+    }
+
+    public void setSelecionado(boolean selecionado) {
+        this.selecionado.set(selecionado);
     }
 }

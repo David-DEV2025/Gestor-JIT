@@ -10,7 +10,7 @@ import java.util.List;
 public class FuncionarioDAO {
 
     public void salvar(Funcionario funcionario) throws SQLException {
-        String sql = "INSERT INTO tb_funcionarios (nome, matricula, terceirizado, empresa_id, ativo) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO tb_funcionarios (nome, matricula, terceirizado, empresa_id, ativo, servidor, tipo, lotacao) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseUtil.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, funcionario.getNome());
@@ -22,12 +22,15 @@ public class FuncionarioDAO {
                 stmt.setNull(4, Types.INTEGER);
             }
             stmt.setInt(5, funcionario.isAtivo() ? 1 : 0);
+            stmt.setInt(6, funcionario.isServidor() ? 1 : 0);
+            stmt.setString(7, funcionario.getTipo());
+            stmt.setString(8, funcionario.getLotacao());
             stmt.executeUpdate();
         }
     }
 
     public void atualizar(Funcionario funcionario) throws SQLException {
-        String sql = "UPDATE tb_funcionarios SET nome=?, matricula=?, terceirizado=?, empresa_id=?, ativo=? WHERE id=?";
+        String sql = "UPDATE tb_funcionarios SET nome=?, matricula=?, terceirizado=?, empresa_id=?, ativo=?, servidor=?, tipo=?, lotacao=? WHERE id=?";
         try (Connection conn = DatabaseUtil.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, funcionario.getNome());
@@ -39,7 +42,10 @@ public class FuncionarioDAO {
                 stmt.setNull(4, Types.INTEGER);
             }
             stmt.setInt(5, funcionario.isAtivo() ? 1 : 0);
-            stmt.setInt(6, funcionario.getId());
+            stmt.setInt(6, funcionario.isServidor() ? 1 : 0);
+            stmt.setString(7, funcionario.getTipo());
+            stmt.setString(8, funcionario.getLotacao());
+            stmt.setInt(9, funcionario.getId());
             stmt.executeUpdate();
         }
     }
@@ -59,6 +65,9 @@ public class FuncionarioDAO {
                 f.setEmpresaId(rs.getInt("empresa_id"));
                 f.setEmpresaNome(rs.getString("empresa_nome"));
                 f.setAtivo(rs.getInt("ativo") == 1);
+                f.setServidor(rs.getInt("servidor") == 1);
+                f.setTipo(rs.getString("tipo"));
+                f.setLotacao(rs.getString("lotacao"));
                 lista.add(f);
             }
         } catch (SQLException e) {
@@ -82,6 +91,9 @@ public class FuncionarioDAO {
                     f.setEmpresaId(rs.getInt("empresa_id"));
                     f.setEmpresaNome(rs.getString("empresa_nome"));
                     f.setAtivo(rs.getInt("ativo") == 1);
+                    f.setServidor(rs.getInt("servidor") == 1);
+                    f.setTipo(rs.getString("tipo"));
+                    f.setLotacao(rs.getString("lotacao"));
                     return f;
                 }
             }

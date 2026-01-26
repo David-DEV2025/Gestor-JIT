@@ -18,9 +18,22 @@ public class SaidaDesperdicio {
     private String motivo; // VENCIDO, ESTRAGADO, MOFADO, DANIFICADO, OUTRO
     private String justificativa; // Descrição detalhada obrigatória
     private int usuarioId;
+    private boolean selecionado;
 
     public SaidaDesperdicio() {
         this.dataSaida = LocalDate.now();
+    }
+    
+    public javafx.beans.property.BooleanProperty selecionadoProperty() {
+        return new javafx.beans.property.SimpleBooleanProperty(this, "selecionado", selecionado);
+    }
+    
+    public boolean isSelecionado() {
+        return selecionado;
+    }
+    
+    public void setSelecionado(boolean selecionado) {
+        this.selecionado = selecionado;
     }
 
     // Constantes de Motivo

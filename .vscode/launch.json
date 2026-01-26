@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Executar TestJdbc",
+            "request": "launch",
+            "mainClass": "TestJdbc",
+            "vmArgs": "--enable-native-access=ALL-UNNAMED",
+            "classPaths": [
+                "${workspaceFolder}/sqlite-jdbc.jar"
+            ]
+        }
+    ]
+}

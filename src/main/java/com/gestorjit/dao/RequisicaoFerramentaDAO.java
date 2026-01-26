@@ -43,7 +43,7 @@ public class RequisicaoFerramentaDAO {
 
     public List<RequisicaoFerramenta> listarTodas() {
         List<RequisicaoFerramenta> lista = new ArrayList<>();
-        String sql = "SELECT r.*, f.descricao as ferramenta_nome, f.codigo as ferramenta_codigo, func.nome as funcionario_nome FROM tb_requisicoes_ferramenta r "
+        String sql = "SELECT r.*, f.descricao as ferramenta_nome, f.codigo as ferramenta_codigo, f.bem_patrimonial, func.nome as funcionario_nome FROM tb_requisicoes_ferramenta r "
                 +
                 "JOIN tb_ferramentas f ON r.ferramenta_id = f.id " +
                 "JOIN tb_funcionarios func ON r.funcionario_id = func.id " +
@@ -61,9 +61,23 @@ public class RequisicaoFerramentaDAO {
         return lista;
     }
 
+    public int contarPorFerramenta(int ferramentaId) {
+        String sql = "SELECT COUNT(*) AS total FROM tb_requisicoes_ferramenta WHERE ferramenta_id = ?";
+        try (Connection conn = DatabaseUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, ferramentaId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt("total");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
     public List<RequisicaoFerramenta> listarEmUso() {
         List<RequisicaoFerramenta> lista = new ArrayList<>();
-        String sql = "SELECT r.*, f.descricao as ferramenta_nome, f.codigo as ferramenta_codigo, func.nome as funcionario_nome FROM tb_requisicoes_ferramenta r "
+        String sql = "SELECT r.*, f.descricao as ferramenta_nome, f.codigo as ferramenta_codigo, f.bem_patrimonial, func.nome as funcionario_nome FROM tb_requisicoes_ferramenta r "
                 +
                 "JOIN tb_ferramentas f ON r.ferramenta_id = f.id " +
                 "JOIN tb_funcionarios func ON r.funcionario_id = func.id " +
@@ -82,7 +96,7 @@ public class RequisicaoFerramentaDAO {
     }
 
     public RequisicaoFerramenta buscarPorId(int id) {
-        String sql = "SELECT r.*, f.descricao as ferramenta_nome, f.codigo as ferramenta_codigo, func.nome as funcionario_nome FROM tb_requisicoes_ferramenta r "
+        String sql = "SELECT r.*, f.descricao as ferramenta_nome, f.codigo as ferramenta_codigo, f.bem_patrimonial, func.nome as funcionario_nome FROM tb_requisicoes_ferramenta r "
                 +
                 "JOIN tb_ferramentas f ON r.ferramenta_id = f.id " +
                 "JOIN tb_funcionarios func ON r.funcionario_id = func.id " +
@@ -107,6 +121,7 @@ public class RequisicaoFerramentaDAO {
         r.setFerramentaId(rs.getInt("ferramenta_id"));
         r.setFerramentaNome(rs.getString("ferramenta_nome"));
         r.setFerramentaCodigo(rs.getString("ferramenta_codigo"));
+        r.setFerramentaBP(rs.getInt("bem_patrimonial") == 1);
         r.setFuncionarioId(rs.getInt("funcionario_id"));
         r.setFuncionarioNome(rs.getString("funcionario_nome"));
         r.setDataRetirada(LocalDate.parse(rs.getString("data_retirada")));

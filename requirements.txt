@@ -1,37 +1,16 @@
-# Requisitos do Sistema
-Java Development Kit (JDK): Versão 17 ou superior
-Gradle: Versão 7.0 ou superior (Recomendado 8.x ou 9.x)
-Sistema Operacional: Windows (Compatível com Linux e macOS)
+# Este arquivo é informativo (não é um requirements.txt de Python/pip).
+# As dependências do projeto são gerenciadas via Gradle em build.gradle.
 
-# Dependências do Projeto (Gerenciadas pelo Gradle)
-# Estas bibliotecas serão baixadas automaticamente ao executar 'gradle run'
+Requisitos do sistema:
+- Java Development Kit (JDK): 17 ou superior (projeto compila com Java 17)
+- Gradle: instalado e disponível no PATH (sem Gradle Wrapper)
+- Sistema Operacional: Windows (também pode rodar em Linux/macOS com ajustes)
 
-1. JavaFX Controls (org.openjfx:javafx-controls:17.0.6)
-   - Componentes da Interface Gráfica
-
-2. JavaFX FXML (org.openjfx:javafx-fxml:17.0.6)
-   - Gerenciamento de Layout XML
-
-3. SQLite JDBC (org.xerial:sqlite-jdbc:3.42.0.0)
-   - Driver de Conexão com Banco de Dados Local
-
-4. SLF4J Simple (org.slf4j:slf4j-simple:2.0.7)
-   - Sistema de Logs
-
-5. OpenPDF (com.github.librepdf:openpdf:1.3.30)
-   - Biblioteca para Geração de Relatórios em PDF
-
-6. Apache POI (org.apache.poi:poi:5.2.3)
-   - Biblioteca Core para manipulação de arquivos Microsoft Office
-
-7. Apache POI OOXML (org.apache.poi:poi-ooxml:5.2.3)
-   - Suporte específico para Excel (.xlsx)
-
-8. Ikonli JavaFX (org.kordamp.ikonli:ikonli-javafx:12.3.1)
-   - Suporte a ícones na interface
-
-9. Ikonli FontAwesome Pack (org.kordamp.ikonli:ikonli-fontawesome5-pack:12.3.1)
-   - Pacote de ícones específico
-
-10. Junit Jupiter (org.junit.jupiter:junit-jupiter)
-   - Framework de Testes Automatizados
+Versões usadas no build.gradle:
+- JavaFX: 17.0.6
+- SQLite JDBC: 3.42.0.0
+- SLF4J Simple: 2.0.7
+- OpenPDF: 1.3.30
+- Apache POI: 5.2.3
+- Ikonli: 12.3.1
+- JUnit Jupiter (via junit-bom): 5.9.1

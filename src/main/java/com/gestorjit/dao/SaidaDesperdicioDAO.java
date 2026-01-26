@@ -48,4 +48,18 @@ public class SaidaDesperdicioDAO {
         }
         return lista;
     }
+
+    public int contarPorMaterial(int materialId) {
+        String sql = "SELECT COUNT(*) AS total FROM tb_saidas_desperdicio WHERE material_id = ?";
+        try (Connection conn = DatabaseUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, materialId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt("total");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
 }

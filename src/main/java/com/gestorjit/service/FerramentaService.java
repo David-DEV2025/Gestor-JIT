@@ -1,9 +1,14 @@
+
 package com.gestorjit.service;
 
 import com.gestorjit.dao.FerramentaDAO;
 import com.gestorjit.dao.RequisicaoFerramentaDAO;
+import com.gestorjit.dao.CompraFerramentaDAO;
+import com.gestorjit.dao.BaixaFerramentaDAO;
 import com.gestorjit.model.Ferramenta;
 import com.gestorjit.model.RequisicaoFerramenta;
+import com.gestorjit.model.CompraFerramenta;
+import com.gestorjit.model.BaixaFerramenta;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -13,10 +18,14 @@ public class FerramentaService {
 
     private final FerramentaDAO ferramentaDAO;
     private final RequisicaoFerramentaDAO requisicaoDAO;
+    private final CompraFerramentaDAO compraDAO;
+    private final BaixaFerramentaDAO baixaDAO;
 
     public FerramentaService() {
         this.ferramentaDAO = new FerramentaDAO();
         this.requisicaoDAO = new RequisicaoFerramentaDAO();
+        this.compraDAO = new CompraFerramentaDAO();
+        this.baixaDAO = new BaixaFerramentaDAO();
     }
 
     public void cadastrarFerramenta(Ferramenta ferramenta) throws SQLException {
@@ -96,5 +105,51 @@ public class FerramentaService {
 
     public List<Ferramenta> listarFerramentas() {
         return ferramentaDAO.listarTodas();
+    }
+    public void atualizarFerramenta(Ferramenta ferramenta) throws SQLException {
+        ferramentaDAO.atualizar(ferramenta);
+    }
+
+    public void registrarCompraFerramenta(int ferramentaId, int quantidade, double valorTotal, String observacao) throws SQLException {
+        Ferramenta f = ferramentaDAO.buscarPorId(ferramentaId);
+        if (f == null) throw new IllegalArgumentException("Ferramenta não encontrada.");
+        if (quantidade <= 0) throw new IllegalArgumentException("Quantidade deve ser positiva.");
+        // Atualiza saldos
+        f.setQuantidadeTotal(f.getQuantidadeTotal() + quantidade);
+        f.setQuantidadeDisponivel(f.getQuantidadeDisponivel() + quantidade);
+        ferramentaDAO.atualizar(f);
+        // Persiste histórico
+        CompraFerramenta c = new CompraFerramenta();
+        c.setFerramentaId(ferramentaId);
+        c.setDataCompra(LocalDate.now());
+        c.setQuantidade(quantidade);
+        c.setValorTotal(valorTotal);
+        c.setObservacao(observacao);
+        compraDAO.salvar(c);
+    }
+
+    public void registrarBaixaFerramenta(int ferramentaId, int funcionarioId, int quantidade, String motivo, String observacao) throws SQLException {
+        Ferramenta f = ferramentaDAO.buscarPorId(ferramentaId);
+        if (f == null) throw new IllegalArgumentException("Ferramenta não encontrada.");
+        if (quantidade <= 0) throw new IllegalArgumentException("Quantidade deve ser positiva.");
+        if (f.getQuantidadeDisponivel() < quantidade) throw new IllegalStateException("Quantidade disponível insuficiente.");
+        // Atualiza saldos
+        f.setQuantidadeDisponivel(f.getQuantidadeDisponivel() - quantidade);
+        f.setQuantidadeTotal(Math.max(0, f.getQuantidadeTotal() - quantidade));
+        if (f.getQuantidadeDisponivel() == 0 && "DISPONIVEL".equals(f.getStatus())) f.setStatus("EM_USO");
+        ferramentaDAO.atualizar(f);
+        // Persiste histórico
+        BaixaFerramenta b = new BaixaFerramenta();
+        b.setFerramentaId(ferramentaId);
+        b.setFuncionarioId(funcionarioId);
+        b.setQuantidade(quantidade);
+        b.setMotivo(motivo);
+        b.setObservacao(observacao);
+        b.setDataBaixa(LocalDate.now());
+        baixaDAO.salvar(b);
+        // Gerar declaração de ciência se for MAL_USO
+        if ("MAL_USO".equalsIgnoreCase(motivo)) {
+            com.gestorjit.util.ReportGenerators.gerarDeclaracaoMalUsoFerramentaPDF(f, funcionarioId, quantidade, observacao);
+        }
     }
 }

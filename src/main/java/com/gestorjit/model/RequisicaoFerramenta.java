@@ -19,10 +19,34 @@ public class RequisicaoFerramenta {
     private boolean termoAceito; // true = funcionário aceitou o termo de compromisso
     private String status; // EM_USO, DEVOLVIDO, EXTRAVIADO
     private String observacao;
+    
+    // Campos transientes para UI
+    private boolean selecionado;
+    private boolean ferramentaBP;
 
     public RequisicaoFerramenta() {
         this.dataRetirada = LocalDate.now();
         this.status = "EM_USO";
+    }
+    
+    public javafx.beans.property.BooleanProperty selecionadoProperty() {
+        return new javafx.beans.property.SimpleBooleanProperty(this, "selecionado", selecionado);
+    }
+    
+    public boolean isSelecionado() {
+        return selecionado;
+    }
+    
+    public void setSelecionado(boolean selecionado) {
+        this.selecionado = selecionado;
+    }
+    
+    public boolean isFerramentaBP() {
+        return ferramentaBP;
+    }
+    
+    public void setFerramentaBP(boolean ferramentaBP) {
+        this.ferramentaBP = ferramentaBP;
     }
 
     // Constantes de Status
